@@ -75,7 +75,7 @@ data:
         template ANY AAAA {
           rcode NOERROR
         }
-        {{- include "coredns.cacheBlock" (dict "zone" $zone "ctx" $) | nindent 8 }}
+        {{- include "coredns.cacheBlock" (dict "zone" $zone "servfailDefault" (ternary "0" "" (not (empty $zone.forward))) "ctx" $) | nindent 8 }}
         ready :8181
         {{- if $zone.kubernetes }}
         {{- include "coredns.kubernetesBlock" (dict "zone" $zone "ctx" $) | nindent 8 }}

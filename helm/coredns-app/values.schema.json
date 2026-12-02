@@ -311,7 +311,7 @@
                 },
                 "additionalZones": {
                     "type": "array",
-                    "description": "Additional fully-templated local zones. Each entry is its own CoreDNS server block and renders whichever of forward/kubernetes it declares (or both, or neither). Per-entry keys: names (required), cidrs, cache, forward, kubernetes, log, loadbalance — same shapes as coredns.public/coredns.cluster.",
+                    "description": "Additional fully-templated local zones. Each entry is its own CoreDNS server block and renders whichever of forward/kubernetes it declares (or both, or neither). Per-entry keys: names (required), cidrs, cache, forward, kubernetes, log, loadbalance — same shapes as coredns.public/coredns.cluster. An entry with forward and no cache.servfail.duration disables SERVFAIL caching, like the public zone; set it to null for the CoreDNS default.",
                     "items": {
                         "type": "object",
                         "required": [

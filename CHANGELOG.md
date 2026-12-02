@@ -9,12 +9,12 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 ### Changed
 
-- Disable SERVFAIL caching in the public zone by default. CoreDNS 1.15 also caches the SERVFAIL it returns on an upstream timeout, which turns each lost upstream query into failures for every client of that name.
+- Disable SERVFAIL caching in the public zone by default. CoreDNS 1.15 also caches the SERVFAIL it returns on an upstream timeout, which turns each lost upstream query into failures for every client of that name. `additionalZones` entries with `forward` get the same default.
 
 ### Fixed
 
 - Render the cache `minTTL` options when set to `0`.
-- Reject a cache `ttl` of `0` in the values schema, which CoreDNS refuses at startup.
+- Reject a cache `ttl` of `0` in the values schema, which CoreDNS refuses at startup. Values that set `success.ttl`, `denial.ttl` or `cache.ttl` to `0` now fail the upgrade: use `disable.success` or `disable.denial` to turn caching off.
 
 ## [1.36.0] - 2026-11-26
 
