@@ -33,7 +33,8 @@ Render the CoreDNS cache directive. Call via include with a dict context:
   (dict "zone" $zone "ctx" $)
 The zone's cache config is read from $zone.cache (may be absent — built-in defaults
 then apply). When the zone's success TTL is unset, the deprecated configmap.cache is
-consulted as a fallback, then the built-in default 30 applies.
+consulted as a fallback, then the built-in default 30 applies. When the zone has no
+cache.servfail.duration key, the optional "servfailDefault" param is rendered instead.
 */}}
 {{- define "coredns.cacheBlock" -}}
 {{- $c := .zone.cache | default dict }}
@@ -44,17 +45,19 @@ consulted as a fallback, then the built-in default 30 applies.
 {{- $denialCapacity := $denial.capacity | default 9984 }}
 {{- $denialTTL := $denial.ttl | default 5 -}}
 cache{{- if $c.ttl }} {{ $c.ttl }}{{- end }}{{- with $c.zones }} {{ join " " . }}{{- end }} {
-  success {{ $successCapacity }} {{ $successTTL }}{{- with $success.minTTL }} {{ . }}{{- end }}
-  denial {{ $denialCapacity }} {{ $denialTTL }}{{- with $denial.minTTL }} {{ . }}{{- end }}
+  success {{ $successCapacity }} {{ $successTTL }}{{- if not (kindIs "invalid" $success.minTTL) }} {{ $success.minTTL }}{{- end }}
+  denial {{ $denialCapacity }} {{ $denialTTL }}{{- if not (kindIs "invalid" $denial.minTTL) }} {{ $denial.minTTL }}{{- end }}
   {{- with $c.prefetch }}{{- if .amount }}
   prefetch {{ .amount }}{{- with .duration }} {{ . }}{{- end }}{{- with .percentage }} {{ . }}%{{- end }}
   {{- end }}{{- end }}
   {{- if and $c.serveStale $c.serveStale.enabled }}
   serve_stale{{- with $c.serveStale.duration }} {{ . }}{{- end }}{{- with $c.serveStale.refreshMode }} {{ . }}{{- with $c.serveStale.verifyTimeout }} {{ . }}{{- end }}{{- end }}
   {{- end }}
-  {{- with $c.servfail }}{{- with .duration }}
+  {{- $servfail := $c.servfail | default dict }}
+  {{- $servfailDuration := ternary $servfail.duration .servfailDefault (hasKey $servfail "duration") }}
+  {{- with $servfailDuration }}
   servfail {{ . }}
-  {{- end }}{{- end }}
+  {{- end }}
   {{- if and $c.disable $c.disable.success }}
   disable success{{- with $c.disable.successZones }} {{ join " " . }}{{- end }}
   {{- end }}

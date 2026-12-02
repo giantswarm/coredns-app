@@ -169,7 +169,7 @@ coredns:
   public:
     # -- Cache plugin configuration for this zone (https://coredns.io/plugins/cache/).
     cache:
-      # @schema type: [null, integer]
+      # @schema type: [null, integer]; minimum: 1
       # -- Top-level TTL cap applied before the success/denial checks (seconds).
       ttl:
       # @schema item: string
@@ -179,7 +179,7 @@ coredns:
       success:
         # -- Maximum number of cached positive responses.
         capacity: 9984
-        # @schema type: [null, integer]
+        # @schema type: [null, integer]; minimum: 1
         # -- Max TTL for positive responses (seconds). Omit to fall back to the deprecated configmap.cache, then to 30.
         ttl:
         # @schema type: [null, integer]
@@ -189,6 +189,7 @@ coredns:
       denial:
         # -- Maximum number of cached negative responses.
         capacity: 9984
+        # @schema type: integer; minimum: 1
         # -- Max TTL for negative responses (seconds).
         ttl: 5
         # @schema type: [null, integer]
@@ -221,8 +222,8 @@ coredns:
       # -- SERVFAIL caching.
       servfail:
         # @schema type: [null, string]
-        # -- How long to cache SERVFAIL responses.
-        duration:
+        # -- How long to cache SERVFAIL responses. "0" disables it: CoreDNS 1.15 also caches the SERVFAIL it returns on an upstream timeout, so a single lost upstream query would fail every client of that name for the duration.
+        duration: "0"
       # -- Selectively disable caching.
       disable:
         # @schema type: [null, boolean]
@@ -329,7 +330,7 @@ coredns:
     podCIDR:
     # -- Cache plugin configuration for this zone (https://coredns.io/plugins/cache/).
     cache:
-      # @schema type: [null, integer]
+      # @schema type: [null, integer]; minimum: 1
       # -- Top-level TTL cap applied before the success/denial checks (seconds).
       ttl:
       # @schema item: string
@@ -339,7 +340,7 @@ coredns:
       success:
         # -- Maximum number of cached positive responses.
         capacity: 9984
-        # @schema type: [null, integer]
+        # @schema type: [null, integer]; minimum: 1
         # -- Max TTL for positive responses (seconds). Omit to fall back to the deprecated configmap.cache, then to 30.
         ttl:
         # @schema type: [null, integer]
@@ -349,6 +350,7 @@ coredns:
       denial:
         # -- Maximum number of cached negative responses.
         capacity: 9984
+        # @schema type: integer; minimum: 1
         # -- Max TTL for negative responses (seconds).
         ttl: 5
         # @schema type: [null, integer]
@@ -472,7 +474,7 @@ coredns:
     loadbalance:
 
   # @schema item: object; itemRequired: [names]; itemProperties: {names: {type: array, items: {type: string}}, cidrs: {type: array, items: {type: string}}, cache: {$ref: "#/properties/coredns/properties/cluster/properties/cache"}, forward: {$ref: "#/properties/coredns/properties/public/properties/forward"}, kubernetes: {$ref: "#/properties/coredns/properties/cluster/properties/kubernetes"}, loadbalance: {$ref: "#/properties/coredns/properties/cluster/properties/loadbalance"}, log: {$ref: "#/properties/coredns/properties/cluster/properties/log"}}
-  # -- Additional fully-templated local zones. Each entry is its own CoreDNS server block and renders whichever of forward/kubernetes it declares (or both, or neither). Per-entry keys: names (required), cidrs, cache, forward, kubernetes, log, loadbalance — same shapes as coredns.public/coredns.cluster.
+  # -- Additional fully-templated local zones. Each entry is its own CoreDNS server block and renders whichever of forward/kubernetes it declares (or both, or neither). Per-entry keys: names (required), cidrs, cache, forward, kubernetes, log, loadbalance — same shapes as coredns.public/coredns.cluster. An entry with forward and no cache.servfail.duration disables SERVFAIL caching, like the public zone; set it to null for the CoreDNS default.
   additionalZones: []
   # additionalZones:
   #   - names: [linkerd.local]
