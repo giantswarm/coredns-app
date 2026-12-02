@@ -1,0 +1,14 @@
+# Exercises zero values in the cache block: servfail 0 and minTTL 0 must render.
+# Layered on top of ci-values.yaml by the render-diff CI.
+coredns:
+  public:
+    cache:
+      success:
+        minTTL: 0
+      denial:
+        ttl: 1
+        minTTL: 0
+  cluster:
+    cache:
+      servfail:
+        duration: "0"

@@ -44,8 +44,8 @@ consulted as a fallback, then the built-in default 30 applies.
 {{- $denialCapacity := $denial.capacity | default 9984 }}
 {{- $denialTTL := $denial.ttl | default 5 -}}
 cache{{- if $c.ttl }} {{ $c.ttl }}{{- end }}{{- with $c.zones }} {{ join " " . }}{{- end }} {
-  success {{ $successCapacity }} {{ $successTTL }}{{- with $success.minTTL }} {{ . }}{{- end }}
-  denial {{ $denialCapacity }} {{ $denialTTL }}{{- with $denial.minTTL }} {{ . }}{{- end }}
+  success {{ $successCapacity }} {{ $successTTL }}{{- if not (kindIs "invalid" $success.minTTL) }} {{ $success.minTTL }}{{- end }}
+  denial {{ $denialCapacity }} {{ $denialTTL }}{{- if not (kindIs "invalid" $denial.minTTL) }} {{ $denial.minTTL }}{{- end }}
   {{- with $c.prefetch }}{{- if .amount }}
   prefetch {{ .amount }}{{- with .duration }} {{ . }}{{- end }}{{- with .percentage }} {{ . }}%{{- end }}
   {{- end }}{{- end }}

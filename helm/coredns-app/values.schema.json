@@ -377,7 +377,8 @@
                                         },
                                         "ttl": {
                                             "type": "integer",
-                                            "description": "Max TTL for negative responses (seconds)."
+                                            "description": "Max TTL for negative responses (seconds).",
+                                            "minimum": 1
                                         }
                                     }
                                 },
@@ -520,7 +521,8 @@
                                                 "null",
                                                 "integer"
                                             ],
-                                            "description": "Max TTL for positive responses (seconds). Omit to fall back to the deprecated configmap.cache, then to 30."
+                                            "description": "Max TTL for positive responses (seconds). Omit to fall back to the deprecated configmap.cache, then to 30.",
+                                            "minimum": 1
                                         }
                                     }
                                 },
@@ -529,7 +531,8 @@
                                         "null",
                                         "integer"
                                     ],
-                                    "description": "Top-level TTL cap applied before the success/denial checks (seconds)."
+                                    "description": "Top-level TTL cap applied before the success/denial checks (seconds).",
+                                    "minimum": 1
                                 },
                                 "zones": {
                                     "type": "array",
@@ -786,7 +789,8 @@
                                         },
                                         "ttl": {
                                             "type": "integer",
-                                            "description": "Max TTL for negative responses (seconds)."
+                                            "description": "Max TTL for negative responses (seconds).",
+                                            "minimum": 1
                                         }
                                     }
                                 },
@@ -904,7 +908,7 @@
                                                 "null",
                                                 "string"
                                             ],
-                                            "description": "How long to cache SERVFAIL responses."
+                                            "description": "How long to cache SERVFAIL responses. \"0\" disables it: CoreDNS 1.15 also caches the SERVFAIL it returns on an upstream timeout, so a single lost upstream query would fail every client of that name for the duration."
                                         }
                                     }
                                 },
@@ -929,7 +933,8 @@
                                                 "null",
                                                 "integer"
                                             ],
-                                            "description": "Max TTL for positive responses (seconds). Omit to fall back to the deprecated configmap.cache, then to 30."
+                                            "description": "Max TTL for positive responses (seconds). Omit to fall back to the deprecated configmap.cache, then to 30.",
+                                            "minimum": 1
                                         }
                                     }
                                 },
@@ -938,7 +943,8 @@
                                         "null",
                                         "integer"
                                     ],
-                                    "description": "Top-level TTL cap applied before the success/denial checks (seconds)."
+                                    "description": "Top-level TTL cap applied before the success/denial checks (seconds).",
+                                    "minimum": 1
                                 },
                                 "zones": {
                                     "type": "array",
