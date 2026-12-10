@@ -7,6 +7,10 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 ## [Unreleased]
 
+### Added
+
+- Per-zone named templates, with a removable default AAAA filter.
+
 ## [1.36.1] - 2026-12-02
 
 ### Changed

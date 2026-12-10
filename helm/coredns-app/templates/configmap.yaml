@@ -29,9 +29,7 @@ data:
     .:{{ $dnsPort }} {
         {{- include "coredns.cacheBlock" (dict "zone" $publicZone "ctx" $) | nindent 8 }}
         errors
-        template ANY AAAA {
-          rcode NOERROR
-        }
+        {{- with include "coredns.templateBlock" (dict "zone" $publicZone) }}{{ . | nindent 8 }}{{ end }}
         health :8080 {
           lameduck 5s
         }
@@ -52,9 +50,7 @@ data:
     {{- $clusterZone := merge (dict "names" (list $domain) "cidrs" $cidrsList) $.Values.coredns.cluster }}
     {{ $domain }}:{{ $dnsPort }} {{- if (regexMatch ".local$" $domain ) }} {{ $serviceCIDR }}:{{ $dnsPort }} {{ $podCIDR }}:{{ $dnsPort }} {{- end }} {
         errors
-        template ANY AAAA {
-          rcode NOERROR
-        }
+        {{- with include "coredns.templateBlock" (dict "zone" $clusterZone) }}{{ . | nindent 8 }}{{ end }}
         {{- include "coredns.cacheBlock" (dict "zone" $clusterZone "ctx" $) | nindent 8 }}
         ready :8181
         {{- include "coredns.kubernetesBlock" (dict "zone" $clusterZone "ctx" $) | nindent 8 }}
@@ -70,11 +66,11 @@ data:
     {{- $names := list }}
     {{- range $zone.names }}{{ $names = append $names (printf "%s:%v" . $dnsPort) }}{{ end }}
     {{- range ($zone.cidrs | default list) }}{{ $names = append $names (printf "%s:%v" . $dnsPort) }}{{ end }}
+    {{- $template := deepCopy ($zone.template | default dict) }}
+    {{- if not (hasKey $template "filterAAAA") }}{{ $_ := set $template "filterAAAA" (dict "class" "ANY" "type" "AAAA" "rcode" "NOERROR") }}{{ end }}
     {{ join " " $names }} {
         errors
-        template ANY AAAA {
-          rcode NOERROR
-        }
+        {{- with include "coredns.templateBlock" (dict "zone" (dict "template" $template)) }}{{ . | nindent 8 }}{{ end }}
         {{- include "coredns.cacheBlock" (dict "zone" $zone "servfailDefault" (ternary "0" "" (not (empty $zone.forward))) "ctx" $) | nindent 8 }}
         ready :8181
         {{- if $zone.kubernetes }}
@@ -95,9 +91,7 @@ data:
     {{- $zone := merge (dict "names" (list $domain)) $.Values.coredns.cluster }}
     {{ $domain }}:{{ $dnsPort }} {
         errors
-        template ANY AAAA {
-          rcode NOERROR
-        }
+        {{- with include "coredns.templateBlock" (dict "zone" $zone) }}{{ . | nindent 8 }}{{ end }}
         {{- include "coredns.cacheBlock" (dict "zone" $zone "ctx" $) | nindent 8 }}
         ready :8181
         {{- include "coredns.kubernetesBlock" (dict "zone" $zone "ctx" $) | nindent 8 }}
