@@ -314,6 +314,15 @@ coredns:
     # @schema type: [null, string]; enum: [round_robin, random, null]
     # -- Load balancing policy. Omit to fall back to the deprecated loadbalancePolicy, then to round_robin.
     loadbalance:
+    # @schema additionalProperties: {type: [object, "null"], additionalProperties: false, required: [type], properties: {class: {type: string}, type: {type: string}, zones: {type: array, items: {type: string}}, match: {type: array, items: {type: string}}, answer: {type: array, items: {type: string}}, additional: {type: array, items: {type: string}}, authority: {type: array, items: {type: string}}, rcode: {type: string}, fallthrough: {oneOf: [{type: boolean}, {type: array, items: {type: string}}]}}}
+    # -- Named template plugin instances (https://coredns.io/plugins/template/), rendered in key order. Set a name to null to remove it. Per-entry keys: class (default IN), type (required), zones, match, answer, additional, authority, rcode, fallthrough (true or a list of zones). answer/additional/authority are CoreDNS Go templates passed through verbatim; write {{ $var }}, not {{$var}}, which CoreDNS reads as an environment variable.
+    template:
+      # @schema type: [object, "null"]; skipProperties: true; $ref: #/properties/coredns/properties/public/properties/template/additionalProperties
+      # -- Answer AAAA queries with an empty NOERROR response.
+      filterAAAA:
+        class: ANY
+        type: AAAA
+        rcode: NOERROR
     # -- autopath plugin args, e.g. "@kubernetes". Empty disables autopath.
     autopath: ""
 
@@ -328,6 +337,15 @@ coredns:
     # @schema type: [null, string]
     # -- Pod CIDR for the reverse zone. Defaults to cluster.calico.CIDR when unset.
     podCIDR:
+    # @schema additionalProperties: {$ref: "#/properties/coredns/properties/public/properties/template/additionalProperties"}
+    # -- Named template plugin instances (https://coredns.io/plugins/template/), rendered in key order. Set a name to null to remove it. Per-entry keys: class (default IN), type (required), zones, match, answer, additional, authority, rcode, fallthrough (true or a list of zones). answer/additional/authority are CoreDNS Go templates passed through verbatim; write {{ $var }}, not {{$var}}, which CoreDNS reads as an environment variable.
+    template:
+      # @schema type: [object, "null"]; skipProperties: true; $ref: #/properties/coredns/properties/public/properties/template/additionalProperties
+      # -- Answer AAAA queries with an empty NOERROR response.
+      filterAAAA:
+        class: ANY
+        type: AAAA
+        rcode: NOERROR
     # -- Cache plugin configuration for this zone (https://coredns.io/plugins/cache/).
     cache:
       # @schema type: [null, integer]; minimum: 1
@@ -473,8 +491,8 @@ coredns:
     # -- Load balancing policy. Omit to fall back to the deprecated loadbalancePolicy, then to round_robin.
     loadbalance:
 
-  # @schema item: object; itemRequired: [names]; itemProperties: {names: {type: array, items: {type: string}}, cidrs: {type: array, items: {type: string}}, cache: {$ref: "#/properties/coredns/properties/cluster/properties/cache"}, forward: {$ref: "#/properties/coredns/properties/public/properties/forward"}, kubernetes: {$ref: "#/properties/coredns/properties/cluster/properties/kubernetes"}, loadbalance: {$ref: "#/properties/coredns/properties/cluster/properties/loadbalance"}, log: {$ref: "#/properties/coredns/properties/cluster/properties/log"}}
-  # -- Additional fully-templated local zones. Each entry is its own CoreDNS server block and renders whichever of forward/kubernetes it declares (or both, or neither). Per-entry keys: names (required), cidrs, cache, forward, kubernetes, log, loadbalance — same shapes as coredns.public/coredns.cluster. An entry with forward and no cache.servfail.duration disables SERVFAIL caching, like the public zone; set it to null for the CoreDNS default.
+  # @schema item: object; itemRequired: [names]; itemProperties: {names: {type: array, items: {type: string}}, cidrs: {type: array, items: {type: string}}, cache: {$ref: "#/properties/coredns/properties/cluster/properties/cache"}, forward: {$ref: "#/properties/coredns/properties/public/properties/forward"}, kubernetes: {$ref: "#/properties/coredns/properties/cluster/properties/kubernetes"}, loadbalance: {$ref: "#/properties/coredns/properties/cluster/properties/loadbalance"}, log: {$ref: "#/properties/coredns/properties/cluster/properties/log"}, template: {type: object, additionalProperties: {$ref: "#/properties/coredns/properties/public/properties/template/additionalProperties"}}}
+  # -- Additional fully-templated local zones. Each entry is its own CoreDNS server block and renders whichever of forward/kubernetes it declares (or both, or neither). Per-entry keys: names (required), cidrs, cache, forward, kubernetes, log, loadbalance, template — same shapes as coredns.public/coredns.cluster. Like the public and cluster zones, template defaults to filterAAAA; set it to null to remove it. An entry with forward and no cache.servfail.duration disables SERVFAIL caching, like the public zone; set it to null for the CoreDNS default.
   additionalZones: []
   # additionalZones:
   #   - names: [linkerd.local]

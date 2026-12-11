@@ -311,7 +311,7 @@
                 },
                 "additionalZones": {
                     "type": "array",
-                    "description": "Additional fully-templated local zones. Each entry is its own CoreDNS server block and renders whichever of forward/kubernetes it declares (or both, or neither). Per-entry keys: names (required), cidrs, cache, forward, kubernetes, log, loadbalance — same shapes as coredns.public/coredns.cluster. An entry with forward and no cache.servfail.duration disables SERVFAIL caching, like the public zone; set it to null for the CoreDNS default.",
+                    "description": "Additional fully-templated local zones. Each entry is its own CoreDNS server block and renders whichever of forward/kubernetes it declares (or both, or neither). Per-entry keys: names (required), cidrs, cache, forward, kubernetes, log, loadbalance, template — same shapes as coredns.public/coredns.cluster. Like the public and cluster zones, template defaults to filterAAAA; set it to null to remove it. An entry with forward and no cache.servfail.duration disables SERVFAIL caching, like the public zone; set it to null for the CoreDNS default.",
                     "items": {
                         "type": "object",
                         "required": [
@@ -344,6 +344,12 @@
                                 "type": "array",
                                 "items": {
                                     "type": "string"
+                                }
+                            },
+                            "template": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "$ref": "#/properties/coredns/properties/public/properties/template/additionalProperties"
                                 }
                             }
                         }
@@ -750,6 +756,24 @@
                                 "string"
                             ],
                             "description": "Service CIDR for the reverse zone. Defaults to cluster.kubernetes.API.clusterIPRange when unset."
+                        },
+                        "template": {
+                            "type": "object",
+                            "description": "Named template plugin instances (https://coredns.io/plugins/template/), rendered in key order. Set a name to null to remove it. Per-entry keys: class (default IN), type (required), zones, match, answer, additional, authority, rcode, fallthrough (true or a list of zones). answer/additional/authority are CoreDNS Go templates passed through verbatim; write {{ $var }}, not {{$var}}, which CoreDNS reads as an environment variable.",
+                            "properties": {
+                                "filterAAAA": {
+                                    "$ref": "#/properties/coredns/properties/public/properties/template/additionalProperties",
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "description": "Answer AAAA queries with an empty NOERROR response.",
+                                    "unevaluatedProperties": false
+                                }
+                            },
+                            "additionalProperties": {
+                                "$ref": "#/properties/coredns/properties/public/properties/template/additionalProperties"
+                            }
                         }
                     }
                 },
@@ -1151,6 +1175,85 @@
                                     "error",
                                     "all"
                                 ]
+                            }
+                        },
+                        "template": {
+                            "type": "object",
+                            "description": "Named template plugin instances (https://coredns.io/plugins/template/), rendered in key order. Set a name to null to remove it. Per-entry keys: class (default IN), type (required), zones, match, answer, additional, authority, rcode, fallthrough (true or a list of zones). answer/additional/authority are CoreDNS Go templates passed through verbatim; write {{ $var }}, not {{$var}}, which CoreDNS reads as an environment variable.",
+                            "properties": {
+                                "filterAAAA": {
+                                    "$ref": "#/properties/coredns/properties/public/properties/template/additionalProperties",
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ],
+                                    "description": "Answer AAAA queries with an empty NOERROR response.",
+                                    "unevaluatedProperties": false
+                                }
+                            },
+                            "additionalProperties": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "required": [
+                                    "type"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                    "type": {
+                                        "type": "string"
+                                    },
+                                    "additional": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "answer": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "authority": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "class": {
+                                        "type": "string"
+                                    },
+                                    "fallthrough": {
+                                        "oneOf": [
+                                            {
+                                                "type": "boolean"
+                                            },
+                                            {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "match": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "rcode": {
+                                        "type": "string"
+                                    },
+                                    "zones": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
